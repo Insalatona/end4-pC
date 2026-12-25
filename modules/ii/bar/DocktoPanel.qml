@@ -223,7 +223,7 @@ Item {
 
                     property string appId:        root._workOrder[index] ?? ""
                     property var    appEntry:     TaskbarApps.apps.find(a => a.appId === appId) ?? null
-                    property var    deskEntry:    DesktopEntries.heuristicLookup(appId)
+                    property var    deskEntry:    AppLauncher.findEntry(appId)
                     property bool   appActive:    appEntry?.toplevels?.find(t => t.activated) !== undefined
                     property int    _lastFocused: -1
 
@@ -277,7 +277,7 @@ Item {
                     Connections {
                         target: DesktopEntries
                         function onApplicationsChanged() {
-                            slotItem.deskEntry = DesktopEntries.heuristicLookup(slotItem.appId)
+                            slotItem.deskEntry = AppLauncher.findEntry(slotItem.appId)
                         }
                     }
 
@@ -316,14 +316,14 @@ Item {
                             if (root.dragging) return
                             const entry = slotItem.appEntry
                             if (!entry || entry.toplevels.length === 0) {
-                                slotItem.deskEntry?.execute()
+                                AppLauncher.launch(slotItem.deskEntry)
                                 return
                             }
                             const next = (slotItem._lastFocused + 1) % entry.toplevels.length
                             slotItem._lastFocused = next
                             entry.toplevels[next].activate()
                         }
-                        middleClickAction: () => { slotItem.deskEntry?.execute() }
+                        middleClickAction: () => { AppLauncher.launch(slotItem.deskEntry) }
                         altAction:         () => { TaskbarApps.togglePin(slotItem.appId) }
 
                         contentItem: Item {
@@ -425,7 +425,7 @@ Item {
                             activeSlot.modelData.toplevels[next].activate()
                         }
                         middleClickAction: () => {
-                            DesktopEntries.heuristicLookup(activeSlot.modelData.appId)?.execute()
+                            AppLauncher.launch(AppLauncher.findEntry(activeSlot.modelData.appId))
                         }
                         altAction: () => {
                             TaskbarApps.togglePin(activeSlot.modelData.appId)
